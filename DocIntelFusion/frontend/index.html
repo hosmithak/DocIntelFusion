@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocIntel Fusion — Document Intelligence</title>
+  <link rel="stylesheet" href="/assets/styles.css?v=5" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">DF</div>
+        <div>
+          <h1>DocIntel Fusion</h1>
+          <p>Upload PDF, image, or document — verify pipeline &amp; extracted output</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="api-status" class="badge badge-muted">Checking API…</span>
+        <button id="btn-features" class="btn btn-ghost" type="button">Blueprint matrix</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel upload-panel">
+      <h2>Upload document</h2>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload file">
+        <input id="file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.tiff,.tif,.webp,.docx,.pptx,.xlsx,.xls,.csv,.txt,.md" hidden />
+        <div class="dropzone-icon">📄</div>
+        <p class="dropzone-title">Drag &amp; drop your file here</p>
+        <p class="dropzone-sub">PDF · PNG/JPG · DOCX · PPTX · XLSX · CSV · TXT</p>
+        <button id="btn-browse" class="btn btn-primary" type="button">Choose file</button>
+        <p id="file-name" class="file-name"></p>
+      </div>
+
+      <div class="actions">
+        <label class="hint" style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <input id="use-stack" type="checkbox" checked />
+          Use real DL stacks (Docling · Marker · MinerU · PaddleOCR · Surya) — in-process imports
+        </label>
+        <button id="btn-plan" class="btn btn-secondary" type="button" disabled>Preview pipeline plan</button>
+        <button id="btn-convert" class="btn btn-primary" type="button" disabled>Convert &amp; verify</button>
+      </div>
+
+      <div id="plan-card" class="card hidden">
+        <h3>Pipeline plan</h3>
+        <div id="plan-content"></div>
+      </div>
+    </section>
+
+    <section class="panel results-panel hidden" id="results-panel">
+      <div class="results-header">
+        <h2>Results</h2>
+        <div id="summary-chips" class="chips"></div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="preview" type="button">Preview</button>
+        <button class="tab" data-tab="identify" type="button">Identification</button>
+        <button class="tab" data-tab="tables" type="button">Tables</button>
+        <button class="tab" data-tab="figures" type="button">Figures</button>
+        <button class="tab" data-tab="validations" type="button">Validations</button>
+        <button class="tab" data-tab="stages" type="button">Stages</button>
+        <button class="tab" data-tab="features" type="button">Blueprint verify</button>
+        <button class="tab" data-tab="json" type="button">JSON</button>
+        <button class="tab" data-tab="graph" type="button">Graph</button>
+      </nav>
+
+      <div class="tab-panels">
+        <div id="tab-preview" class="tab-panel active">
+          <div id="markdown-preview" class="markdown-body"></div>
+        </div>
+        <div id="tab-identify" class="tab-panel">
+          <div id="identify-content"></div>
+        </div>
+        <div id="tab-tables" class="tab-panel">
+          <div id="tables-content"></div>
+        </div>
+        <div id="tab-figures" class="tab-panel">
+          <div id="figures-content"></div>
+        </div>
+        <div id="tab-validations" class="tab-panel">
+          <div id="validations-content"></div>
+        </div>
+        <div id="tab-stages" class="tab-panel">
+          <div id="stages-content"></div>
+        </div>
+        <div id="tab-features" class="tab-panel">
+          <p class="hint">Each row maps a <strong>synthesis blueprint</strong> feature to the v0.1 implementation. DL model weights are not bundled — interfaces use heuristics until production models are plugged in.</p>
+          <div id="features-content"></div>
+        </div>
+        <div id="tab-json" class="tab-panel">
+          <pre id="json-content" class="code-block"></pre>
+        </div>
+        <div id="tab-graph" class="tab-panel">
+          <pre id="graph-content" class="code-block"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Blueprint feature matrix</h3>
+        <button id="modal-close" class="btn btn-ghost" type="button">✕</button>
+      </div>
+      <div id="modal-features" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="loading" class="loading hidden">
+    <div class="spinner"></div>
+    <p id="loading-text">Processing…</p>
+  </div>
+
+  <script src="/assets/app.js?v=11"></script>
+</body>
+</html>

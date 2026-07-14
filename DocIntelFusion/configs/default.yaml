@@ -1,0 +1,94 @@
+# DocIntel Fusion default configuration
+# Every stage references a model ID resolvable via the model registry.
+
+pipeline:
+  name: docintel-fusion-default
+  version: "0.1.0"
+
+  # true = invoke real DL stacks directly from docling/marker/MinerU/PaddleOCR/surya
+  use_real_stacks: true
+  # fast = primary only | standard = primary + conditional supplements (default)
+  # accurate = standard + extra cell-refine on borderline scanned tables
+  stack_effort: fast
+
+  input_loader:
+    model: basic-loader-v1
+
+  document_classifier:
+    model: heuristic-v1
+
+  pipeline_router:
+    model: intelligent-router-v1
+
+  layout_detection:
+    model: rtdetr-doclayout-v2
+    fallback: rtdetr-layout-heron
+    confidence_threshold: 0.70
+
+  reading_order:
+    model: doclayout-reading-order
+    column_reconstruction: true
+    max_columns: 4
+
+  ocr:
+    primary: ppocr-v6
+    fallback: ppocr-v5-server
+    cpu_fallback: rapidocr
+    ensemble: true
+    confidence_threshold: 0.75
+
+  ocr_quality_gate:
+    model: distilbert-ocr-error
+    enabled: true
+    reject_duplicates: true
+    reject_garbled: true
+
+  table_pipeline:
+    classifier: lcnet-table-cls
+    wired: unet-table
+    wireless: slanet-plus
+    transformer: tableformer-v1-accurate
+    cell_detection: rtdetr-l-cell
+    slannext: slannext
+    ensemble: true
+    confidence_merge: weighted_vote
+
+  formula:
+    model: unimernet-small
+    fallback: pp-formulanet-plus-m
+
+  figure:
+    classifier: doc-figure-cls-v2
+    caption_vlm: false
+
+  vlm_fallback:
+    primary: docintel-vlm-1.2b
+    secondary: prompt-vlm-650m
+    invoke_when:
+      ocr_confidence_below: 0.65
+      table_confidence_below: 0.70
+      layout_confidence_below: 0.60
+
+  semantic_validation:
+    enabled: true
+    validators: [phone, email, date, currency, url, table_row]
+
+  export:
+    formats: [markdown, json, html]
+    include_bbox: true
+    include_confidence: true
+    include_provenance: true
+
+performance:
+  device: auto
+  batch_size: 4
+  num_workers: 2
+  onnx_enabled: false
+  quantization: false
+  stream_pages: true
+
+enterprise:
+  api_enabled: false
+  mcp_enabled: false
+  metrics: prometheus
+  log_level: INFO

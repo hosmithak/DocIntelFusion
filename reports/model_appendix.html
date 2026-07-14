@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Model &amp; Architecture Appendix</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1f2937;
+      line-height: 1.5;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #fff;
+    }
+    h1 { color: #0f2744; font-size: 28px; margin-bottom: 6px; }
+    h2 { color: #1a4a7a; font-size: 18px; margin-top: 0; }
+    .subtitle { color: #4b5563; font-size: 14px; margin-bottom: 24px; }
+    .intro {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      font-size: 11.5px;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f3f4f6; font-size: 11px; }
+    .model-table td:nth-child(2) { min-width: 220px; }
+    .framework-models { margin-bottom: 24px; }
+    .framework-note { color: #6b7280; font-size: 12px; margin: 4px 0 10px; }
+    .page-break { page-break-before: always; }
+    .legend {
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 8px;
+    }
+    footer { margin-top: 28px; font-size: 11px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <h1>Appendix: Models &amp; Architectures by Task</h1>
+  <p class="subtitle">Added to evaluation report &bull; July 13, 2026</p>
+
+  <section class="intro">
+    <p>
+      This appendix documents the <strong>exact deep-learning models, VLMs, and LLMs</strong>
+      used for each pipeline task in every framework evaluated. Models marked
+      <strong>Used</strong> were active in our local benchmark run on
+      <em>emergency_hotlines.pdf</em>. Models marked <strong>Optional</strong> are available
+      in the framework but were not enabled during the benchmark.
+    </p>
+    <p class="legend">
+      <strong>Model types:</strong>
+      CNN = convolutional network &bull;
+      Transformer = attention-based model &bull;
+      VLM = vision-language model &bull;
+      LLM = large language model (external API) &bull;
+      Heuristic = rule-based logic without neural inference
+    </p>
+  </section>
+
+  <section>
+    <h2>Quick Cross-Framework Model Map (Benchmarked Runs)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>MinerU 2.5</th>
+          <th>Docling</th>
+          <th>Marker</th>
+          <th>PaddleOCR</th>
+          <th>Surya OCR 2</th>
+        </tr>
+      </thead>
+      <tbody><tr><td>Layout detection</td><td>PP-DocLayoutV2</td><td>docling-layout-heron</td><td>Surya layout 2025_09_23</td><td>PP-DocLayout_plus-L</td><td>surya-ocr-2 VLM</td></tr><tr><td>OCR / text recognition</td><td>PP-OCRv6</td><td>RapidOCR (auto)</td><td>Surya rec 2025_09_23</td><td>PP-OCRv5_server</td><td>surya-ocr-2 VLM</td></tr><tr><td>Table structure</td><td>SLANet+ / U-Net</td><td>TableFormer V1 Accurate</td><td>Donut-Swin table rec</td><td>SLANeXt wired/wireless</td><td>surya-ocr-2 VLM</td></tr><tr><td>Formula recognition</td><td>UniMERNet small</td><td>CodeFormulaV2 (off)</td><td>Surya recognition</td><td>PP-FormulaNet family</td><td>surya-ocr-2 VLM</td></tr><tr><td>Reading order</td><td>PP-DocLayoutV2 RO head</td><td>reading_order_rb</td><td>Surya layout positions</td><td>Pipeline layout-order</td><td>VLM layout positions</td></tr><tr><td>VLM / LLM layer</td><td>MinerU2.5-Pro-1.2B</td><td>Off (standard preset)</td><td>Off (gemini optional)</td><td>Off</td><td>surya-ocr-2 VLM</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="page-break">
+    <h2 style="font-size:22px; color:#0f2744;">Detailed Model Inventory Per Framework</h2>
+    <p>Each framework section lists every pipeline stage and the specific model checkpoint or architecture name.</p>
+  </section>
+
+  
+            <section class="framework-models page-break">
+              <h2>MinerU 2.5 Hybrid (Medium)</h2>
+              <p class="framework-note">Every task below lists the exact model or architecture used in the pipeline.</p>
+              <table class='model-table'><thead><tr><th>Pipeline Task</th><th>Model / Architecture</th><th>Type</th><th>Local Benchmark</th></tr></thead><tbody><tr><td>Document routing</td><td><strong>Hybrid engine router (digital text vs vision path)</strong></td><td>Heuristic + pipeline logic</td><td>Used</td></tr><tr><td>Layout detection</td><td><strong>PP-DocLayoutV2 (RT-DETR-style layout detector)</strong></td><td>Transformer + detection</td><td>Used</td></tr><tr><td>Reading order</td><td><strong>PP-DocLayoutV2 reading-order head (PPDocLayoutV2ReadingOrder)</strong></td><td>Transformer (submodule)</td><td>Used</td></tr><tr><td>OCR (text recognition)</td><td><strong>PP-OCRv6 via PytorchPaddleOCR</strong></td><td>CNN (PPLCNetV4 + DB/LightSVTR)</td><td>Used</td></tr><tr><td>Table classification</td><td><strong>PP-LCNet_x1_0_table_cls</strong></td><td>CNN classifier</td><td>Used</td></tr><tr><td>Table structure (wired)</td><td><strong>UnetStructure / unet.onnx (UnetTableModel)</strong></td><td>CNN (U-Net)</td><td>Used</td></tr><tr><td>Table structure (wireless)</td><td><strong>SlanetPlus / slanet-plus.onnx (SLANet+)</strong></td><td>CNN (SLANet+)</td><td>Used</td></tr><tr><td>Table orientation</td><td><strong>MineruTableOrientationClsModel</strong></td><td>Heuristic + OCR-assisted</td><td>Used</td></tr><tr><td>Formula recognition</td><td><strong>UniMERNet small (unimernet_hf_small_2503); alt: PP-FormulaNet+</strong></td><td>Transformer</td><td>Used if enabled</td></tr><tr><td>VLM block understanding</td><td><strong>MinerU2.5-Pro-2605-1.2B (opendatalab/MinerU2.5-Pro-2605-1.2B)</strong></td><td>VLM (1.2B)</td><td>Used (hybrid medium)</td></tr><tr><td>Full VLM backend (alt.)</td><td><strong>MinerU2.5-Pro-2605-1.2B</strong></td><td>VLM</td><td>Optional (vlm-engine)</td></tr><tr><td>Pipeline-only backend (alt.)</td><td><strong>PP-DocLayoutV2 + PP-OCRv6 + table models (no VLM)</strong></td><td>CNN/Transformer mix</td><td>Optional</td></tr></tbody></table>
+            </section>
+            
+            <section class="framework-models page-break">
+              <h2>IBM Docling (local CLI — standard preset)</h2>
+              <p class="framework-note">Every task below lists the exact model or architecture used in the pipeline.</p>
+              <table class='model-table'><thead><tr><th>Pipeline Task</th><th>Model / Architecture</th><th>Type</th><th>Local Benchmark</th></tr></thead><tbody><tr><td>Layout detection</td><td><strong>docling-layout-heron (RT-DETR layout-heron, ResNet50 backbone)</strong></td><td>Transformer (RT-DETR)</td><td>Used</td></tr><tr><td>OCR</td><td><strong>RapidOCR (auto-selected by OcrAutoOptions; ONNX/torch)</strong></td><td>CNN (RapidOCR / PP-OCRv4 family)</td><td>Used</td></tr><tr><td>Table structure</td><td><strong>TableFormer V1 accurate (docling-project/docling-models)</strong></td><td>Transformer (TableFormer)</td><td>Used</td></tr><tr><td>Reading order</td><td><strong>ReadingOrderPredictor (reading_order_rb)</strong></td><td>Heuristic / rule-based</td><td>Used</td></tr><tr><td>Heading hierarchy</td><td><strong>HeadingHierarchyModel (bookmarks + font heuristics)</strong></td><td>Heuristic</td><td>Used</td></tr><tr><td>Code enrichment</td><td><strong>CodeFormulaV2 (docling-project/CodeFormulaV2)</strong></td><td>VLM</td><td>Optional (off by default)</td></tr><tr><td>Formula enrichment</td><td><strong>CodeFormulaV2 preset codeformulav2</strong></td><td>VLM</td><td>Optional (off by default)</td></tr><tr><td>Picture classification</td><td><strong>DocumentFigureClassifier-v2.5 (EfficientNet)</strong></td><td>CNN</td><td>Optional (off by default)</td></tr><tr><td>Picture description</td><td><strong>SmolDocling-256M / Granite-Docling</strong></td><td>VLM</td><td>Optional (off by default)</td></tr><tr><td>Alt. layout models</td><td><strong>docling-layout-egret-{medium,large,xlarge}, layout-heron-101</strong></td><td>Transformer (RT-DETR)</td><td>Optional</td></tr><tr><td>Alt. table models</td><td><strong>TableFormerV2; granite_vision_table</strong></td><td>Transformer / VLM</td><td>Optional</td></tr><tr><td>Full VLM pipeline (alt.)</td><td><strong>granite_docling, smoldocling, deepseek_ocr, chandra_ocr2</strong></td><td>VLM</td><td>Optional (--pipeline vlm)</td></tr></tbody></table>
+            </section>
+            
+            <section class="framework-models page-break">
+              <h2>Marker (local CPU — default, no LLM)</h2>
+              <p class="framework-note">Every task below lists the exact model or architecture used in the pipeline.</p>
+              <table class='model-table'><thead><tr><th>Pipeline Task</th><th>Model / Architecture</th><th>Type</th><th>Local Benchmark</th></tr></thead><tbody><tr><td>PDF text extraction</td><td><strong>pdftext (native PDF text layer)</strong></td><td>Heuristic</td><td>Used first when available</td></tr><tr><td>Layout detection</td><td><strong>Surya LayoutPredictor — checkpoint layout/2025_09_23</strong></td><td>Transformer (surya-multimodal-foundation)</td><td>Used</td></tr><tr><td>Reading order</td><td><strong>Layout position ordering from Surya layout model</strong></td><td>Transformer-derived</td><td>Used</td></tr><tr><td>Text line detection</td><td><strong>text_detection/2025_05_07 (EfficientViT semantic segmentation)</strong></td><td>CNN (EfficientViT)</td><td>Used</td></tr><tr><td>OCR / text recognition</td><td><strong>Surya RecognitionPredictor — text_recognition/2025_09_23</strong></td><td>Transformer</td><td>Used</td></tr><tr><td>OCR quality gate</td><td><strong>ocr_error_detection/2025_02_18 (DistilBERT classifier)</strong></td><td>Transformer (classifier)</td><td>Used</td></tr><tr><td>Table recognition</td><td><strong>table_recognition/2025_02_18 (Donut-Swin)</strong></td><td>Transformer (Donut-Swin)</td><td>Used</td></tr><tr><td>Formula / equation blocks</td><td><strong>Surya RecognitionPredictor (EquationProcessor, ocr_with_boxes)</strong></td><td>Transformer</td><td>Used</td></tr><tr><td>Block ordering (sliced pages)</td><td><strong>OrderProcessor</strong></td><td>Heuristic</td><td>Used when needed</td></tr><tr><td>LLM post-processing</td><td><strong>gemini-2.0-flash (GoogleGeminiService default)</strong></td><td>LLM</td><td>Optional (--use_llm; not used)</td></tr><tr><td>Hosted VLM (alt.)</td><td><strong>Chandra (datalab managed platform)</strong></td><td>VLM</td><td>Optional (hosted)</td></tr></tbody></table>
+            </section>
+            
+            <section class="framework-models page-break">
+              <h2>PaddleOCR PP-StructureV3 (local webapp)</h2>
+              <p class="framework-note">Every task below lists the exact model or architecture used in the pipeline.</p>
+              <table class='model-table'><thead><tr><th>Pipeline Task</th><th>Model / Architecture</th><th>Type</th><th>Local Benchmark</th></tr></thead><tbody><tr><td>Layout detection</td><td><strong>PP-DocLayout_plus-L (RT-DETR-L)</strong></td><td>Transformer (RT-DETR)</td><td>Used</td></tr><tr><td>Region / sub-layout</td><td><strong>PP-DocBlockLayout</strong></td><td>Transformer (RT-DETR-L)</td><td>Optional</td></tr><tr><td>OCR detection</td><td><strong>PP-OCRv5_server_det</strong></td><td>CNN</td><td>Used</td></tr><tr><td>OCR recognition</td><td><strong>PP-OCRv5_server_rec</strong></td><td>CNN/Transformer hybrid</td><td>Used</td></tr><tr><td>Reading order</td><td><strong>PP-StructureV3 layout-order recovery</strong></td><td>Heuristic / pipeline logic</td><td>Used</td></tr><tr><td>Table classification</td><td><strong>PP-StructureV3 table-classification submodule</strong></td><td>CNN</td><td>Used</td></tr><tr><td>Table structure (wired)</td><td><strong>SLANeXt_wired (also supports SLANet_plus)</strong></td><td>CNN/Transformer</td><td>Used</td></tr><tr><td>Table structure (wireless)</td><td><strong>SLANeXt_wireless</strong></td><td>CNN/Transformer</td><td>Used</td></tr><tr><td>Table cell detection</td><td><strong>RT-DETR-L_wired_table_cell_det / RT-DETR-L_wireless_table_cell_det</strong></td><td>Transformer (RT-DETR)</td><td>Used</td></tr><tr><td>Formula recognition</td><td><strong>UniMERNet / PP-FormulaNet-S/L / PP-FormulaNet_plus-S/M/L</strong></td><td>Transformer</td><td>Used (enabled in run)</td></tr><tr><td>Chart recognition</td><td><strong>PP-StructureV3 chart submodule</strong></td><td>VLM/CNN</td><td>Optional (off in benchmark)</td></tr><tr><td>Doc preprocessor</td><td><strong>PP-LCNet orientation/unwarping models</strong></td><td>CNN</td><td>Disabled in local webapp</td></tr><tr><td>Standalone PP-OCR (alt.)</td><td><strong>PP-OCRv5_server_det + PP-OCRv5_server_rec</strong></td><td>CNN</td><td>Optional (separate tab)</td></tr></tbody></table>
+            </section>
+            
+            <section class="framework-models page-break">
+              <h2>Surya Document OCR 2 (dococr VLM)</h2>
+              <p class="framework-note">Every task below lists the exact model or architecture used in the pipeline.</p>
+              <table class='model-table'><thead><tr><th>Pipeline Task</th><th>Model / Architecture</th><th>Type</th><th>Local Benchmark</th></tr></thead><tbody><tr><td>Core VLM engine</td><td><strong>datalab-to/surya-ocr-2 (~650M, Qwen3.5-style VLM)</strong></td><td>VLM</td><td>Used</td></tr><tr><td>Full-page OCR</td><td><strong>surya-ocr-2 + HIGH_ACCURACY_BBOX_PROMPT</strong></td><td>VLM</td><td>Used</td></tr><tr><td>Layout analysis</td><td><strong>surya-ocr-2 + PROMPT_TYPE_LAYOUT</strong></td><td>VLM</td><td>Used</td></tr><tr><td>Table recognition</td><td><strong>surya-ocr-2 + PROMPT_TYPE_TABLE_REC</strong></td><td>VLM</td><td>Used when table workflow invoked</td></tr><tr><td>Block OCR</td><td><strong>surya-ocr-2 + PROMPT_TYPE_BLOCK</strong></td><td>VLM</td><td>Optional</td></tr><tr><td>Reading order</td><td><strong>VLM layout output (reading_order / position fields)</strong></td><td>VLM-derived</td><td>Used</td></tr><tr><td>Math / formula</td><td><strong>surya-ocr-2 VLM with math prompt tags</strong></td><td>VLM</td><td>Used</td></tr><tr><td>Text line detection (alt.)</td><td><strong>text_detection/2025_05_07 (EfficientViT segformer)</strong></td><td>CNN</td><td>Optional (doc_detect)</td></tr><tr><td>OCR error detection (alt.)</td><td><strong>ocr_error_detection/2025_02_18 (DistilBERT)</strong></td><td>Transformer</td><td>Optional</td></tr><tr><td>Column-split mode</td><td><strong>DOCOCR_OCR_MODE=columns (4-column heuristic + VLM)</strong></td><td>Heuristic + VLM</td><td>Configurable</td></tr><tr><td>GGUF deployment (alt.)</td><td><strong>datalab-to/surya-ocr-2-gguf</strong></td><td>VLM (quantized)</td><td>Optional</td></tr></tbody></table>
+            </section>
+            
+
+  <footer>
+    Appendix generated July 13, 2026. Sources: MinerU enum_class/model_init, Docling pipeline_options,
+    Marker models.py + Surya checkpoints, PaddleOCR PP-StructureV3 docs, Surya dococr settings.
+    First 9 pages of the main report are unchanged.
+  </footer>
+</body>
+</html>

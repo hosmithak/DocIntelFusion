@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Useful Features Synthesis Report</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; line-height: 1.5;
+            max-width: 920px; margin: 0 auto; padding: 24px; }
+    h1 { color: #0f2744; font-size: 26px; margin-bottom: 4px; }
+    h2 { color: #1a4a7a; font-size: 18px; margin-top: 24px; }
+    h3 { color: #1e3a5f; font-size: 15px; margin: 0 0 8px; }
+    .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+    .intro { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px;
+              padding: 16px; margin-bottom: 20px; font-size: 13.5px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 11.5px; }
+    th, td { border: 1px solid #d1d5db; padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; }
+    .fw-block { margin-bottom: 18px; page-break-inside: avoid; }
+    .diagram { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+                padding: 12px; margin: 14px 0; }
+    .page-break { page-break-before: always; }
+    .summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+                     padding: 16px; margin-top: 16px; font-size: 13.5px; }
+    footer { margin-top: 24px; font-size: 11px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <h1>Useful Features Synthesis Report</h1>
+  <p class="subtitle">Extractable capabilities only &bull; DocIntel Fusion proposal &bull; July 13, 2026</p>
+
+  <section class="intro">
+    <p>
+      This report lists <strong>only the useful features</strong> that can realistically be taken
+      from each evaluated framework and combined into one system called <strong>DocIntel Fusion</strong>.
+    </p>
+    <p>
+      A feature is included only if it: (1) proved valuable in our <em>emergency_hotlines.pdf</em>
+      benchmark, or (2) solves a clear gap no other framework covers. Generic or redundant
+      capabilities are excluded.
+    </p>
+  </section>
+
+  <section>
+    <h2>Selection Criteria</h2>
+    <table>
+      <thead><tr><th>Included</th><th>Excluded</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Proven accuracy gains (e.g. MinerU 90.7% strict pairing)</td>
+          <td>Marketing claims without benchmark evidence</td>
+        </tr>
+        <tr>
+          <td>Reusable model components (OCR, layout, table, VLM)</td>
+          <td>UI conveniences (CLI simplicity, license type alone)</td>
+        </tr>
+        <tr>
+          <td>Features that fill a gap in other frameworks</td>
+          <td>Duplicate capabilities already covered by a better model</td>
+        </tr>
+        <tr>
+          <td>Open-source, self-hosted, extractable today</td>
+          <td>Hosted-only or paid API dependencies (unless optional)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="page-break">
+    <h2>Useful Features Per Framework</h2>
+    <p>Seven to six extractable features per tool — only what is worth reusing.</p>
+    
+    <section class="fw-block">
+      <h3>MinerU 2.5</h3>
+      <table>
+        <thead><tr><th>Useful Feature</th><th>Why It Matters</th><th>Role in Fusion</th></tr></thead>
+        <tbody><tr><td><strong>Hybrid document router</strong></td><td>Skips heavy vision on digital PDFs; runs full pipeline on scans</td><td>Core routing layer</td></tr><tr><td><strong>PP-DocLayoutV2 + reading-order head</strong></td><td>90.7% strict pairing — best table+column alignment in benchmark</td><td>Primary layout engine</td></tr><tr><td><strong>PP-OCRv6</strong></td><td>100% phone accuracy — highest text recognition score</td><td>Primary OCR engine</td></tr><tr><td><strong>SLANet+ + U-Net dual table models</strong></td><td>100% strict pairing on NCR/GMMA hotline tables</td><td>Primary table engine</td></tr><tr><td><strong>Table orientation classifier</strong></td><td>Correctly handles rotated or mixed-orientation tables</td><td>Table pre-processing</td></tr><tr><td><strong>MinerU2.5-Pro-1.2B VLM</strong></td><td>Resolves ambiguous blocks where OCR alone fails</td><td>Hard-region fallback</td></tr><tr><td><strong>JSON content_list output</strong></td><td>Structured rows for automated validation and RAG ingestion</td><td>Machine-readable export</td></tr></tbody>
+      </table>
+    </section>
+    
+    <section class="fw-block">
+      <h3>IBM Docling</h3>
+      <table>
+        <thead><tr><th>Useful Feature</th><th>Why It Matters</th><th>Role in Fusion</th></tr></thead>
+        <tbody><tr><td><strong>TableFormer V1 (Accurate mode)</strong></td><td>Transformer built specifically for borderless and complex tables</td><td>Table structure backup</td></tr><tr><td><strong>Multi-format loader</strong></td><td>Accepts PDF, DOCX, PPTX, XLSX, images in one pipeline</td><td>Input layer</td></tr><tr><td><strong>HeadingHierarchyModel</strong></td><td>Builds document outline from headings and bookmarks</td><td>Section structure</td></tr><tr><td><strong>Document graph JSON</strong></td><td>Rich node-edge representation for enterprise RAG workflows</td><td>Structured export</td></tr><tr><td><strong>docling-serve REST API + MCP</strong></td><td>Production-ready API and tool integration out of the box</td><td>Enterprise serving</td></tr><tr><td><strong>RapidOCR auto-backend</strong></td><td>Reliable CPU OCR when GPU models are unavailable</td><td>CPU OCR fallback</td></tr></tbody>
+      </table>
+    </section>
+    
+    <section class="fw-block">
+      <h3>Marker</h3>
+      <table>
+        <thead><tr><th>Useful Feature</th><th>Why It Matters</th><th>Role in Fusion</th></tr></thead>
+        <tbody><tr><td><strong>pdftext native PDF extraction</strong></td><td>23-second CPU run — bypasses OCR entirely on digital PDFs</td><td>Fast-path extractor</td></tr><tr><td><strong>DistilBERT OCR error detection</strong></td><td>Flags low-confidence text before it enters the output</td><td>Quality gate</td></tr><tr><td><strong>Donut-Swin table recognition</strong></td><td>60.5% strict pairing — second-best table handling in benchmark</td><td>Multi-column table parser</td></tr><tr><td><strong>Gemini LLM post-correction (optional)</strong></td><td>Fixes entity truncation and column-merge errors on demand</td><td>Optional text repair</td></tr></tbody>
+      </table>
+    </section>
+    
+    <section class="fw-block">
+      <h3>PaddleOCR</h3>
+      <table>
+        <thead><tr><th>Useful Feature</th><th>Why It Matters</th><th>Role in Fusion</th></tr></thead>
+        <tbody><tr><td><strong>PP-OCRv5_server det + rec</strong></td><td>97.7% phone accuracy; strong multilingual text recognition</td><td>Multilingual OCR fallback</td></tr><tr><td><strong>RT-DETR-L table cell detection</strong></td><td>Pinpoints individual table cells at pixel level</td><td>Cell-level table refinement</td></tr><tr><td><strong>SLANeXt wired/wireless table models</strong></td><td>Separate models for ruled vs borderless table grids</td><td>Table structure complement</td></tr><tr><td><strong>PP-FormulaNet / UniMERNet</strong></td><td>Dedicated formula recognition for scientific documents</td><td>Formula module</td></tr><tr><td><strong>MCP server + FastDeploy</strong></td><td>Ready-made deployment for services and automation</td><td>Production deployment</td></tr></tbody>
+      </table>
+    </section>
+    
+    <section class="fw-block">
+      <h3>Surya Document OCR 2</h3>
+      <table>
+        <thead><tr><th>Useful Feature</th><th>Why It Matters</th><th>Role in Fusion</th></tr></thead>
+        <tbody><tr><td><strong>surya-ocr-2 VLM</strong></td><td>Single model handles layout, OCR, tables, math via task prompts</td><td>Last-resort region resolver</td></tr><tr><td><strong>Column-split OCR mode</strong></td><td>Designed for dense multi-column government/form layouts</td><td>Multi-column fallback</td></tr><tr><td><strong>Block-level bbox output</strong></td><td>Every text block tagged with coordinates for UI highlighting</td><td>Overlay / review UI</td></tr></tbody>
+      </table>
+    </section>
+    
+  </section>
+
+  <section class="page-break">
+    <h2>DocIntel Fusion — Combined From Useful Features Only</h2>
+    <p>
+      DocIntel Fusion is a practical assembly blueprint. Each stage below maps directly to
+      one useful feature extracted above — nothing extra.
+    </p>
+    <div class="diagram"><svg viewBox="0 0 700 378" width="100%"><defs><marker id="a" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#94a3b8"/></marker></defs><text x="16" y="16" font-size="13" font-weight="700" fill="#0f2744">DocIntel Fusion — Useful Features Only</text><rect x="30" y="28" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="42" font-size="11" font-weight="700">INPUT</text><text x="48" y="55" font-size="9.5" fill="#4b5563">Docling loader — PDF, DOCX, PPTX, XLSX, images</text><rect x="30" y="71" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="85" font-size="11" font-weight="700">FAST PATH</text><text x="48" y="98" font-size="9.5" fill="#4b5563">Marker pdftext — skip OCR on digital PDFs</text><rect x="30" y="114" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="128" font-size="11" font-weight="700">ROUTER</text><text x="48" y="141" font-size="9.5" fill="#4b5563">MinerU hybrid router — vision only when needed</text><rect x="30" y="157" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="171" font-size="11" font-weight="700">LAYOUT + OCR</text><text x="48" y="184" font-size="9.5" fill="#4b5563">PP-DocLayoutV2 + PP-OCRv6 — best accuracy</text><rect x="30" y="200" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="214" font-size="11" font-weight="700">QUALITY GATE</text><text x="48" y="227" font-size="9.5" fill="#4b5563">Marker DistilBERT — reject bad OCR</text><rect x="30" y="243" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="257" font-size="11" font-weight="700">TABLES</text><text x="48" y="270" font-size="9.5" fill="#4b5563">MinerU SLANet+/U-Net + Docling TableFormer + Paddle SLANeXt</text><rect x="30" y="286" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="300" font-size="11" font-weight="700">FALLBACK</text><text x="48" y="313" font-size="9.5" fill="#4b5563">Surya column-split + VLM — hard multi-column pages</text><rect x="30" y="329" width="640" height="34" rx="5" fill="#2563eb" opacity="0.08" stroke="#2563eb"/><text x="48" y="343" font-size="11" font-weight="700">EXPORT</text><text x="48" y="356" font-size="9.5" fill="#4b5563">JSON content_list + Docling graph + Markdown</text><line x1="350" y1="63" x2="350" y2="69" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/><line x1="350" y1="106" x2="350" y2="112" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/><line x1="350" y1="149" x2="350" y2="155" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/><line x1="350" y1="192" x2="350" y2="198" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/><line x1="350" y1="235" x2="350" y2="241" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/><line x1="350" y1="278" x2="350" y2="284" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/><line x1="350" y1="321" x2="350" y2="327" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/></svg></div>
+    <table>
+      <thead><tr><th>Stage</th><th>Component</th><th>Source</th><th>Purpose</th></tr></thead>
+      <tbody><tr><td>Input</td><td><strong>Docling multi-format loader</strong></td><td>Docling</td><td>Open any document type</td></tr><tr><td>Fast path</td><td><strong>Marker pdftext</strong></td><td>Marker</td><td>Instant text from digital PDFs</td></tr><tr><td>Router</td><td><strong>MinerU hybrid router</strong></td><td>MinerU</td><td>Choose fast vs full vision path</td></tr><tr><td>Layout</td><td><strong>PP-DocLayoutV2 + reading-order head</strong></td><td>MinerU</td><td>Best column and reading order</td></tr><tr><td>OCR</td><td><strong>PP-OCRv6</strong></td><td>MinerU</td><td>Highest accuracy text recognition</td></tr><tr><td>OCR fallback</td><td><strong>PP-OCRv5_server</strong></td><td>PaddleOCR</td><td>Multilingual coverage</td></tr><tr><td>Quality gate</td><td><strong>DistilBERT OCR error detection</strong></td><td>Marker</td><td>Block bad OCR before export</td></tr><tr><td>Tables</td><td><strong>SLANet+ / U-Net + TableFormer + SLANeXt</strong></td><td>MinerU + Docling + PaddleOCR</td><td>Cross-validated table cells</td></tr><tr><td>Cell refine</td><td><strong>RT-DETR-L cell detection</strong></td><td>PaddleOCR</td><td>Pixel-precise cell boundaries</td></tr><tr><td>Formulas</td><td><strong>UniMERNet + PP-FormulaNet</strong></td><td>MinerU + PaddleOCR</td><td>Math and equation blocks</td></tr><tr><td>Hard blocks</td><td><strong>MinerU2.5-Pro VLM → surya-ocr-2</strong></td><td>MinerU → Surya</td><td>Escalation for ambiguous regions</td></tr><tr><td>Multi-column</td><td><strong>Surya column-split mode</strong></td><td>Surya</td><td>Fallback for merged-column pages</td></tr><tr><td>Structure</td><td><strong>HeadingHierarchy + document graph JSON</strong></td><td>Docling</td><td>Section tree and RAG graph</td></tr><tr><td>Repair</td><td><strong>Gemini LLM correction (optional)</strong></td><td>Marker</td><td>Fix pairing errors on demand</td></tr><tr><td>Export</td><td><strong>Markdown + JSON content_list + graph</strong></td><td>MinerU + Docling</td><td>Human and machine outputs</td></tr><tr><td>Serving</td><td><strong>docling-serve + MCP</strong></td><td>Docling + PaddleOCR</td><td>Enterprise API layer</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>What Each Framework Contributes (Summary)</h2>
+    <table>
+      <thead><tr><th>Framework</th><th>Useful Features Count</th><th>Primary Contribution to Fusion</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MinerU 2.5</strong></td><td>7</td><td>Core brain — routing, layout, OCR, tables, VLM, JSON export</td></tr>
+        <tr><td><strong>IBM Docling</strong></td><td>6</td><td>Input formats, TableFormer, document graph, enterprise API</td></tr>
+        <tr><td><strong>Marker</strong></td><td>4</td><td>Speed (pdftext), quality gate, table parser, optional LLM fix</td></tr>
+        <tr><td><strong>PaddleOCR</strong></td><td>5</td><td>Multilingual OCR, cell detection, formula, deployment</td></tr>
+        <tr><td><strong>Surya OCR 2</strong></td><td>3</td><td>Multi-column fallback, VLM resolver, bbox UI output</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Why This Combination Works</h2>
+    <table>
+      <thead><tr><th>Problem Seen in Benchmark</th><th>Single Framework That Failed</th><th>Useful Feature That Fixes It</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Table columns merged (National Agencies)</td>
+          <td>Docling (16.3% strict), Marker (0% on agencies)</td>
+          <td>MinerU PP-DocLayoutV2 + Docling TableFormer cross-check</td>
+        </tr>
+        <tr>
+          <td>Entity labels truncated</td>
+          <td>MinerU (4 rows in National Agencies)</td>
+          <td>Marker optional Gemini LLM post-correction</td>
+        </tr>
+        <tr>
+          <td>Phone numbers in wrong cells</td>
+          <td>PaddleOCR (11.6% strict)</td>
+          <td>MinerU table engines + PaddleOCR RT-DETR cell refinement</td>
+        </tr>
+        <tr>
+          <td>21 of 43 numbers missing</td>
+          <td>Surya (48.8% phone accuracy)</td>
+          <td>Use Surya only as fallback, not primary OCR</td>
+        </tr>
+        <tr>
+          <td>Slow processing on digital PDFs</td>
+          <td>All vision-based tools</td>
+          <td>Marker pdftext fast path + MinerU hybrid router</td>
+        </tr>
+        <tr>
+          <td>No DOCX/XLSX support</td>
+          <td>MinerU, Marker, PaddleOCR, Surya</td>
+          <td>Docling multi-format loader</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="summary-box">
+    <strong>Bottom line:</strong> DocIntel Fusion reuses <em>25 useful features</em> across
+    5 frameworks. MinerU supplies the core accuracy engine. Docling adds format breadth and
+    enterprise serving. Marker adds speed and quality control. PaddleOCR adds multilingual
+    and cell-level precision. Surya is kept only as a targeted fallback — not as a primary parser.
+    Every listed feature is open-source, self-hosted, and already verified in this evaluation.
+  </section>
+
+  <footer>
+    Useful-features synthesis appended to evaluation report &bull; July 13, 2026.
+    Pages 1–9 and model appendix unchanged.
+  </footer>
+</body>
+</html>

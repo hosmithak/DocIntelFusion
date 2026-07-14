@@ -1,0 +1,413 @@
+{
+  "benchmark": "emergency_hotlines.pdf",
+  "ground_truth_rows": 43,
+  "frameworks": {
+    "MinerU 2.5 Hybrid (Medium)": {
+      "framework": "MinerU 2.5 Hybrid (Medium)",
+      "source_file": "/home/hosmitha.kummari/Downloads/OCR/MinerU/eval/emergency_hotlines/reports/report.json",
+      "summary": {
+        "total": 43,
+        "strict_matches": 39,
+        "phone_matches": 43,
+        "strict_accuracy_pct": 90.7,
+        "phone_accuracy_pct": 100.0,
+        "by_status": {
+          "match": 39,
+          "phone_match_entity_issue": 4
+        },
+        "by_section": {
+          "Emergency Rescue": {
+            "strict_matches": 1,
+            "phone_matches": 1,
+            "total": 1,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "NCR LGU Hotlines": {
+            "strict_matches": 17,
+            "phone_matches": 17,
+            "total": 17,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "GMMA Hotlines": {
+            "strict_matches": 4,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "National Agencies": {
+            "strict_matches": 10,
+            "phone_matches": 14,
+            "total": 14,
+            "strict_accuracy_pct": 71.4,
+            "phone_accuracy_pct": 100.0
+          },
+          "Private Sector": {
+            "strict_matches": 3,
+            "phone_matches": 3,
+            "total": 3,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Central Security Office": {
+            "strict_matches": 4,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          }
+        },
+        "structure_checks": {
+          "header_detected": true,
+          "footer_detected": true,
+          "table_blocks": 2,
+          "text_blocks": 2
+        },
+        "extracted_row_count": 43
+      },
+      "config": "hybrid-engine medium, local",
+      "run_status": "completed"
+    },
+    "IBM Docling (local CLI)": {
+      "framework": "IBM Docling (local CLI)",
+      "source_file": "/home/hosmitha.kummari/Downloads/OCR/reports/benchmark/docling/emergency_hotlines.html",
+      "summary": {
+        "total": 43,
+        "strict_matches": 7,
+        "phone_matches": 43,
+        "strict_accuracy_pct": 16.3,
+        "phone_accuracy_pct": 100.0,
+        "by_status": {
+          "phone_match_entity_issue": 36,
+          "match": 7
+        },
+        "by_section": {
+          "Emergency Rescue": {
+            "strict_matches": 0,
+            "phone_matches": 1,
+            "total": 1,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "NCR LGU Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 17,
+            "total": 17,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "GMMA Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "National Agencies": {
+            "strict_matches": 0,
+            "phone_matches": 14,
+            "total": 14,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Private Sector": {
+            "strict_matches": 3,
+            "phone_matches": 3,
+            "total": 3,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Central Security Office": {
+            "strict_matches": 4,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          }
+        },
+        "structure_checks": {
+          "header_detected": true,
+          "footer_detected": false,
+          "table_blocks": 1,
+          "text_blocks": 1
+        },
+        "extracted_row_count": 10
+      },
+      "run_status": "completed"
+    },
+    "Marker (local CPU)": {
+      "framework": "Marker (local CPU)",
+      "source_file": "/home/hosmitha.kummari/Downloads/OCR/reports/benchmark/marker/emergency_hotlines/emergency_hotlines.md",
+      "summary": {
+        "total": 43,
+        "strict_matches": 26,
+        "phone_matches": 43,
+        "strict_accuracy_pct": 60.5,
+        "phone_accuracy_pct": 100.0,
+        "by_status": {
+          "match": 26,
+          "phone_match_entity_issue": 17
+        },
+        "by_section": {
+          "Emergency Rescue": {
+            "strict_matches": 1,
+            "phone_matches": 1,
+            "total": 1,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "NCR LGU Hotlines": {
+            "strict_matches": 17,
+            "phone_matches": 17,
+            "total": 17,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "GMMA Hotlines": {
+            "strict_matches": 4,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "National Agencies": {
+            "strict_matches": 0,
+            "phone_matches": 14,
+            "total": 14,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Private Sector": {
+            "strict_matches": 0,
+            "phone_matches": 3,
+            "total": 3,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Central Security Office": {
+            "strict_matches": 4,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          }
+        },
+        "structure_checks": {
+          "header_detected": false,
+          "footer_detected": false,
+          "table_blocks": 6,
+          "text_blocks": 1
+        },
+        "extracted_row_count": 26
+      },
+      "run_status": "completed"
+    },
+    "PaddleOCR PP-StructureV3": {
+      "framework": "PaddleOCR PP-StructureV3",
+      "source_file": "/home/hosmitha.kummari/Downloads/OCR/PaddleOCR/webapp/outputs/84e0e92368f7/structurev3/structure_emergency_hotlines_0.md",
+      "summary": {
+        "total": 43,
+        "strict_matches": 5,
+        "phone_matches": 42,
+        "strict_accuracy_pct": 11.6,
+        "phone_accuracy_pct": 97.7,
+        "by_status": {
+          "phone_match_entity_issue": 37,
+          "match": 5,
+          "wrong_number": 1
+        },
+        "by_section": {
+          "Emergency Rescue": {
+            "strict_matches": 0,
+            "phone_matches": 1,
+            "total": 1,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "NCR LGU Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 17,
+            "total": 17,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "GMMA Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "National Agencies": {
+            "strict_matches": 0,
+            "phone_matches": 14,
+            "total": 14,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Private Sector": {
+            "strict_matches": 3,
+            "phone_matches": 3,
+            "total": 3,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Central Security Office": {
+            "strict_matches": 2,
+            "phone_matches": 3,
+            "total": 4,
+            "strict_accuracy_pct": 50.0,
+            "phone_accuracy_pct": 75.0
+          }
+        },
+        "structure_checks": {
+          "header_detected": false,
+          "footer_detected": false,
+          "table_blocks": 1,
+          "text_blocks": 1
+        },
+        "extracted_row_count": 6
+      },
+      "run_status": "completed"
+    },
+    "PaddleOCR Native PDF": {
+      "framework": "PaddleOCR Native PDF",
+      "source_file": "/home/hosmitha.kummari/Downloads/OCR/PaddleOCR/webapp/outputs/84e0e92368f7/pdf_native/emergency_hotlines_native.md",
+      "summary": {
+        "total": 43,
+        "strict_matches": 7,
+        "phone_matches": 42,
+        "strict_accuracy_pct": 16.3,
+        "phone_accuracy_pct": 97.7,
+        "by_status": {
+          "phone_match_entity_issue": 35,
+          "number_missing": 1,
+          "match": 7
+        },
+        "by_section": {
+          "Emergency Rescue": {
+            "strict_matches": 0,
+            "phone_matches": 1,
+            "total": 1,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "NCR LGU Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 16,
+            "total": 17,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 94.1
+          },
+          "GMMA Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "National Agencies": {
+            "strict_matches": 0,
+            "phone_matches": 14,
+            "total": 14,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Private Sector": {
+            "strict_matches": 3,
+            "phone_matches": 3,
+            "total": 3,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Central Security Office": {
+            "strict_matches": 4,
+            "phone_matches": 4,
+            "total": 4,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          }
+        },
+        "structure_checks": {
+          "header_detected": true,
+          "footer_detected": false,
+          "table_blocks": 0,
+          "text_blocks": 1
+        },
+        "extracted_row_count": 32
+      },
+      "run_status": "completed"
+    },
+    "Surya Document OCR 2": {
+      "framework": "Surya Document OCR 2",
+      "source_file": "/home/hosmitha.kummari/Downloads/OCR/surya/tests/fixtures/emergency_hotlines_ocr.html",
+      "summary": {
+        "total": 43,
+        "strict_matches": 6,
+        "phone_matches": 21,
+        "strict_accuracy_pct": 14.0,
+        "phone_accuracy_pct": 48.8,
+        "by_status": {
+          "phone_match_entity_issue": 15,
+          "number_missing": 21,
+          "both_missing": 1,
+          "match": 6
+        },
+        "by_section": {
+          "Emergency Rescue": {
+            "strict_matches": 0,
+            "phone_matches": 1,
+            "total": 1,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "NCR LGU Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 3,
+            "total": 17,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 17.6
+          },
+          "GMMA Hotlines": {
+            "strict_matches": 0,
+            "phone_matches": 2,
+            "total": 4,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 50.0
+          },
+          "National Agencies": {
+            "strict_matches": 0,
+            "phone_matches": 9,
+            "total": 14,
+            "strict_accuracy_pct": 0.0,
+            "phone_accuracy_pct": 64.3
+          },
+          "Private Sector": {
+            "strict_matches": 3,
+            "phone_matches": 3,
+            "total": 3,
+            "strict_accuracy_pct": 100.0,
+            "phone_accuracy_pct": 100.0
+          },
+          "Central Security Office": {
+            "strict_matches": 3,
+            "phone_matches": 3,
+            "total": 4,
+            "strict_accuracy_pct": 75.0,
+            "phone_accuracy_pct": 75.0
+          }
+        },
+        "structure_checks": {
+          "header_detected": true,
+          "footer_detected": true,
+          "table_blocks": 0,
+          "text_blocks": 1
+        },
+        "extracted_row_count": 6
+      },
+      "run_status": "completed"
+    }
+  }
+}
