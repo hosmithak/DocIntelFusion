@@ -122,8 +122,15 @@ body {
 
 .results-panel { min-height: 500px; }
 .results-header {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: flex-start;
   flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+}
+.results-header-right {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  justify-content: flex-end; flex: 1; min-width: 0;
+}
+.panel-toolbar {
+  display: flex; justify-content: flex-end; margin-bottom: 10px;
 }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip {

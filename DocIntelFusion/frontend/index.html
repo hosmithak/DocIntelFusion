@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DocIntel Fusion — Document Intelligence</title>
-  <link rel="stylesheet" href="/assets/styles.css?v=6" />
+  <link rel="stylesheet" href="/assets/styles.css?v=7" />
 </head>
 <body>
   <header class="header">
@@ -53,7 +53,10 @@
     <section class="panel results-panel hidden" id="results-panel">
       <div class="results-header">
         <h2>Results</h2>
-        <div id="summary-chips" class="chips"></div>
+        <div class="results-header-right">
+          <div id="summary-chips" class="chips"></div>
+          <button id="btn-download-json" class="btn btn-secondary" type="button" disabled title="Download full JSON export">Download JSON</button>
+        </div>
       </div>
 
       <nav class="tabs" role="tablist">
@@ -92,6 +95,9 @@
           <div id="features-content"></div>
         </div>
         <div id="tab-json" class="tab-panel">
+          <div class="panel-toolbar">
+            <button id="btn-download-json-tab" class="btn btn-secondary" type="button" disabled>Download JSON file</button>
+          </div>
           <pre id="json-content" class="code-block"></pre>
         </div>
         <div id="tab-graph" class="tab-panel">
@@ -117,6 +123,6 @@
     <p id="loading-text">Processing…</p>
   </div>
 
-  <script src="/assets/app.js?v=13"></script>
+  <script src="/assets/app.js?v=14"></script>
 </body>
 </html>

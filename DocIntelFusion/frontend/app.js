@@ -10,6 +10,8 @@ const fileName = $("#file-name");
 const btnBrowse = $("#btn-browse");
 const btnPlan = $("#btn-plan");
 const btnConvert = $("#btn-convert");
+const btnDownloadJson = $("#btn-download-json");
+const btnDownloadJsonTab = $("#btn-download-json-tab");
 const btnFeatures = $("#btn-features");
 const loading = $("#loading");
 const loadingText = $("#loading-text");
@@ -47,6 +49,35 @@ function setFile(file) {
   fileName.textContent = `${file.name} (${formatSize(file.size)})`;
   btnPlan.disabled = false;
   btnConvert.disabled = false;
+  setJsonDownloadEnabled(false);
+}
+
+function jsonDownloadFilename() {
+  const base = (selectedFile?.name || "document").replace(/\.[^.]+$/, "");
+  const safe = base.replace(/[^\w.\-]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+  return `${safe || "document"}.json`;
+}
+
+function downloadJsonFile(data) {
+  const payload = data?.json_export || data;
+  if (!payload) {
+    alert("No JSON export available. Run conversion first.");
+    return;
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = jsonDownloadFilename();
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function setJsonDownloadEnabled(enabled) {
+  if (btnDownloadJson) btnDownloadJson.disabled = !enabled;
+  if (btnDownloadJsonTab) btnDownloadJsonTab.disabled = !enabled;
 }
 
 function formatSize(bytes) {
@@ -511,6 +542,7 @@ function renderIdentification(id) {
 function renderResult(data) {
   lastResult = data;
   resultsPanel.classList.remove("hidden");
+  setJsonDownloadEnabled(true);
 
   const s = data.summary;
   const id = data.identification || {};
@@ -592,6 +624,17 @@ btnConvert.addEventListener("click", async () => {
     hideLoading();
   }
 });
+
+function onDownloadJsonClick() {
+  if (!lastResult) {
+    alert("Run conversion first.");
+    return;
+  }
+  downloadJsonFile(lastResult);
+}
+
+btnDownloadJson?.addEventListener("click", onDownloadJsonClick);
+btnDownloadJsonTab?.addEventListener("click", onDownloadJsonClick);
 
 btnFeatures.addEventListener("click", async () => {
   modal.classList.remove("hidden");
