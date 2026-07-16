@@ -196,6 +196,41 @@ def _pick_best_tables(*sources: AdapterResult) -> list[TableStructure]:
     return picked
 
 
+def _has_presentation_blocks(blocks: list[dict[str, Any]]) -> bool:
+    return any(b.get("block_type") in {"side_heading", "title"} for b in blocks)
+
+
+def _blocks_from_adapter(
+    blocks: list[dict[str, Any]],
+    *,
+    framework: str,
+) -> list[ExtractionBlock]:
+    prov = ModelProvenance(model_id=f"{framework}-stack", stage="text", backend=framework)
+    out: list[ExtractionBlock] = []
+    y = 0.0
+    for block in blocks:
+        text = str(block.get("text") or "").strip()
+        if not text:
+            continue
+        page = int(block.get("page", 0))
+        block_type = block.get("block_type") or block.get("label") or "text"
+        if block_type in {"title", "paragraph_title"}:
+            block_type = "title"
+        elif block_type not in {"side_heading", "title", "text"}:
+            block_type = "text"
+        out.append(
+            ExtractionBlock(
+                text=text,
+                bbox=BBox(x0=0, y0=y, x1=600, y1=y + 20, page=page),
+                block_type=block_type,
+                confidence=Confidence(value=0.95),
+                provenance=prov,
+            )
+        )
+        y += 20.0
+    return out
+
+
 def _markdown_to_blocks(markdown: str, *, framework: str) -> list[ExtractionBlock]:
     prov = ModelProvenance(model_id=f"{framework}-stack", stage="text", backend=framework)
     blocks: list[ExtractionBlock] = []
@@ -215,9 +250,22 @@ def _markdown_to_blocks(markdown: str, *, framework: str) -> list[ExtractionBloc
             if not text or text.startswith("!["):
                 continue
             first_line = text.splitlines()[0] if text else ""
-            block_type = "title" if first_line.startswith("#") else "text"
-            clean = re.sub(r"(?m)^#+\s*", "", text).strip()
-            clean = re.sub(r"\s*\n\s*", " ", clean).strip()
+            if first_line.startswith("### "):
+                block_type = "side_heading"
+                clean = first_line[4:].strip()
+            elif first_line.startswith("# "):
+                block_type = "title"
+                clean = first_line[2:].strip()
+            elif first_line.startswith("## "):
+                block_type = "title"
+                clean = first_line[3:].strip()
+            elif text.startswith("- ") or "\n- " in text:
+                block_type = "text"
+                clean = text
+            else:
+                block_type = "text"
+                clean = re.sub(r"(?m)^#+\s*", "", text).strip()
+                clean = re.sub(r"\s*\n\s*", " ", clean).strip()
             if not clean:
                 continue
             blocks.append(
@@ -297,6 +345,15 @@ def _enrich_figures(figures: list[dict[str, Any]], pdf_path: str) -> list[dict[s
     return enriched
 
 
+def _markdown_quality_score(md: str) -> int:
+    score = len(md)
+    score += md.count("|") * 5
+    score += md.count("\n-") * 10
+    score += md.count("\n### ") * 80
+    score += md.count("\n# ") * 30
+    return score
+
+
 def _pick_canonical_markdown(primary: AdapterResult, supplements: list[AdapterResult]) -> tuple[str, str]:
     """Pick the most complete markdown across primary + supplements."""
     candidates: list[tuple[int, str, str]] = []
@@ -306,11 +363,7 @@ def _pick_canonical_markdown(primary: AdapterResult, supplements: list[AdapterRe
         md = (src.markdown or "").strip()
         if not md:
             continue
-        # Score by length + key structural signals (tables, bullets, sections)
-        score = len(md)
-        score += md.count("|") * 5
-        score += md.count("\n-") * 10
-        candidates.append((score, md, src.framework))
+        candidates.append((_markdown_quality_score(md), md, src.framework))
     if not candidates:
         return "", primary.framework
     candidates.sort(key=lambda x: x[0], reverse=True)
@@ -373,6 +426,14 @@ def finalize_stack_context(
     pdf_path = ctx.input.source_path
 
     canonical_md, text_source = _pick_canonical_markdown(primary, supplements)
+    if (
+        primary.framework == "native_pdf"
+        and primary.markdown
+        and primary.markdown.count("\n### ") >= 2
+        and _markdown_quality_score(primary.markdown) >= _markdown_quality_score(canonical_md) - 200
+    ):
+        canonical_md = primary.markdown.strip()
+        text_source = primary.framework
     ctx.artifacts["canonical_markdown"] = canonical_md
     ctx.artifacts["primary_text_source"] = text_source
     ctx.artifacts["markdown_has_table"] = _markdown_has_table(canonical_md)
@@ -410,22 +471,13 @@ def finalize_stack_context(
     )
     ctx.artifacts["canonical_markdown"] = canonical_md
 
-    # Text blocks from canonical markdown — fall back to primary OCR blocks
-    if canonical_md and len(canonical_md.strip()) > 20:
+    # Text blocks — preserve native presentation typing when available
+    if primary.framework == "native_pdf" and _has_presentation_blocks(primary.blocks):
+        ctx.blocks = _blocks_from_adapter(primary.blocks, framework="native_pdf")
+    elif canonical_md and len(canonical_md.strip()) > 20:
         ctx.blocks = _markdown_to_blocks(canonical_md, framework=text_source)
     elif primary.blocks:
-        prov = ModelProvenance(model_id=f"{text_source}-stack", stage="text", backend=text_source)
-        ctx.blocks = [
-            ExtractionBlock(
-                text=str(b.get("text") or "").strip(),
-                bbox=BBox(x0=0, y0=0, x1=600, y1=20, page=int(b.get("page", 0))),
-                block_type="title" if b.get("label") in {"title", "paragraph_title"} else "text",
-                confidence=Confidence(value=0.9),
-                provenance=prov,
-            )
-            for b in primary.blocks
-            if str(b.get("text") or "").strip()
-        ]
+        ctx.blocks = _blocks_from_adapter(primary.blocks, framework=text_source)
 
     # Page count
     src = Path(pdf_path)

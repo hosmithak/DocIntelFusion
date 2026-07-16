@@ -990,6 +990,369 @@ def rebuild_table_from_word_columns(
     return best_rows
 
 
+def detect_sidebar_content_split(
+    words: list[dict[str, Any]],
+    *,
+    page_width: float,
+    min_gap: float = 40.0,
+    y_tol: float = 5.0,
+) -> float | None:
+    """Detect slide sidebar vs content column split using per-line geometry."""
+    if len(words) < 8:
+        return None
+    by_line = group_words_by_line(words, y_tol=y_tol)
+    line_splits: list[float] = []
+    for line_words in by_line.values():
+        if len(line_words) < 2:
+            continue
+        centers = sorted(_word_center_x(w) for w in line_words)
+        best_gap = 0.0
+        best_split: float | None = None
+        for i in range(len(centers) - 1):
+            gap = centers[i + 1] - centers[i]
+            mid = (centers[i] + centers[i + 1]) / 2.0
+            if gap > best_gap and gap >= min_gap and 110 < mid < page_width * 0.58:
+                best_gap = gap
+                best_split = mid
+        if best_split is not None:
+            line_splits.append(best_split)
+    if len(line_splits) < 3:
+        return None
+    line_splits.sort()
+    return line_splits[len(line_splits) // 2]
+
+
+def _word_center_x(word: dict[str, Any]) -> float:
+    return (float(word["x0"]) + float(word["x1"])) / 2.0
+
+
+def _line_region_text(
+    line_words: list[dict[str, Any]],
+    split_x: float,
+    *,
+    region: str,
+) -> str:
+    if region == "sidebar":
+        picked = [w for w in line_words if _word_center_x(w) < split_x]
+    else:
+        picked = [w for w in line_words if _word_center_x(w) >= split_x]
+    return " ".join(w["text"] for w in sorted(picked, key=lambda z: float(z["x0"]))).strip()
+
+
+def _normalize_bullet_text(text: str) -> str:
+    text = (text or "").strip()
+    if not text:
+        return ""
+    text = _BULLET_PREFIX.sub("", text).strip()
+    if text.startswith("•"):
+        text = text[1:].strip()
+    return text
+
+
+def _is_side_heading_text(text: str) -> bool:
+    """Short sidebar label — not a sentence or bullet body."""
+    t = _normalize_bullet_text(text)
+    if not t or len(t) > 52:
+        return False
+    if is_bullet_line(t) or t.endswith((".", ";", ",")):
+        return False
+    if len(t.split()) > 6:
+        return False
+    if re.search(r"\b(coverage|subject to|up to|whether|including|provided|availed)\b", t, re.I):
+        return False
+    return True
+
+
+def _looks_like_prose_not_heading(text: str) -> bool:
+    """Sidebar text that is body copy mis-assigned to the label column."""
+    t = (text or "").strip()
+    if len(t.split()) >= 5:
+        return True
+    return bool(
+        re.search(
+            r"\b(the|of|which|are|is|was|governed|annually|contract|terms|provider|property)\b",
+            t,
+            re.I,
+        )
+    )
+
+
+def _split_heading_prefix_from_content(content: str) -> tuple[str, str] | None:
+    """When a bullet line starts with a short label prefix (Leave • Maximum...)."""
+    match = re.match(r"^([\w()/\-\s]{2,40}?)\s*•\s*(.+)$", (content or "").strip())
+    if not match:
+        return None
+    prefix, body = match.group(1).strip(), match.group(2).strip()
+    if _looks_like_prose_not_heading(prefix) or len(prefix.split()) > 4:
+        return None
+    if not body:
+        return None
+    return prefix, body
+
+
+def _is_heading_fragment(text: str) -> bool:
+    """Continuation fragment for a multi-line sidebar label."""
+    t = _normalize_bullet_text(text)
+    if not t or len(t) > 42:
+        return False
+    if is_bullet_line(t) or _VALUE_CELL.search(t):
+        return False
+    if t.endswith((".", ";")):
+        return False
+    if _looks_like_prose_not_heading(t):
+        return False
+    return True
+
+
+_INCOMPLETE_HEADING_TAIL = re.compile(
+    r"\b(and|or|of|for|the|against|transportation|benefits|maternity|executive|shared|flexible|violence|women|check|annual)$",
+    re.I,
+)
+
+
+def _heading_looks_incomplete(heading: str) -> bool:
+    t = heading.strip()
+    if not t:
+        return False
+    return bool(_INCOMPLETE_HEADING_TAIL.search(t))
+
+
+def _should_continue_side_heading(sidebar: str, last_heading: str) -> bool:
+    """Short sidebar label that completes the previous side heading on the next line."""
+    t = _normalize_bullet_text(sidebar)
+    if not t or not last_heading:
+        return False
+    if t.lower() in last_heading.lower():
+        return False
+    if not _heading_looks_incomplete(last_heading):
+        return False
+    if t.startswith("("):
+        return True
+    words = t.split()
+    if len(words) == 1:
+        return _is_heading_fragment(t)
+    return False
+
+
+def _last_side_heading_index(blocks: list[dict[str, Any]]) -> int | None:
+    for idx in range(len(blocks) - 1, -1, -1):
+        if blocks[idx].get("block_type") == "side_heading":
+            return idx
+    return None
+
+
+def _sync_side_heading_markdown(md_parts: list[str], heading: str) -> None:
+    for idx in range(len(md_parts) - 1, -1, -1):
+        if md_parts[idx].startswith("### "):
+            md_parts[idx] = f"### {heading}"
+            return
+
+
+def _is_page_title_text(text: str, *, line_top: float, page_height: float) -> bool:
+    t = (text or "").strip()
+    if not t or line_top > page_height * 0.09:
+        return False
+    if len(t) > 60 or len(t.split()) > 8:
+        return False
+    if is_bullet_line(t) or _VALUE_CELL.search(t):
+        return False
+    return True
+
+
+def _is_slide_footer_text(text: str, *, line_top: float, page_height: float) -> bool:
+    if is_likely_footer_line(text, page_height=page_height, line_top=line_top):
+        return True
+    t = text.strip()
+    if line_top < page_height * 0.82:
+        return False
+    if re.search(r"\b(property of|confidential|philippine|islands|recipient|table of contents)\b", t, re.I):
+        return True
+    if len(t) < 40:
+        return False
+    if re.search(r"\b(property of|confidential|strictly prohibited|table of contents)\b", t, re.I):
+        return True
+    letters = [c for c in t if c.isalpha()]
+    if letters and sum(1 for c in letters if c.isupper()) / len(letters) > 0.55:
+        return True
+    return False
+
+
+def extract_presentation_prose(
+    words: list[dict[str, Any]],
+    *,
+    page_height: float,
+    page_width: float,
+    table_bboxes: list[tuple[float, float, float, float]] | None = None,
+    y_tol: float = 5.0,
+) -> tuple[str, list[dict[str, Any]]] | None:
+    """Extract slide-style prose with sidebar headings separated from body bullets."""
+    if table_bboxes:
+        words = [
+            w for w in words
+            if not any(
+                float(b[0]) <= _word_center_x(w) <= float(b[2])
+                and float(b[1]) <= (float(w["top"]) + float(w["bottom"])) / 2.0 <= float(b[3])
+                for b in table_bboxes
+            )
+        ]
+    split_x = detect_sidebar_content_split(words, page_width=page_width)
+    if split_x is None:
+        return None
+
+    by_line = group_words_by_line(words, y_tol=y_tol)
+    blocks: list[dict[str, Any]] = []
+    md_parts: list[str] = []
+    current_bullets: list[str] = []
+    pending_heading = ""
+    page_title_emitted = False
+
+    def flush_bullets() -> None:
+        nonlocal current_bullets
+        if not current_bullets:
+            return
+        body = "\n".join(f"- {b}" for b in current_bullets)
+        blocks.append({"label": "text", "block_type": "text", "text": body})
+        md_parts.append(body)
+        current_bullets = []
+
+    def merge_into_last_side_heading(fragment: str) -> bool:
+        idx = _last_side_heading_index(blocks)
+        if idx is None:
+            return False
+        last_heading = str(blocks[idx].get("text") or "").strip()
+        if not _should_continue_side_heading(fragment, last_heading):
+            return False
+        merged = f"{last_heading} {fragment}".strip()
+        blocks[idx]["text"] = merged
+        _sync_side_heading_markdown(md_parts, merged)
+        return True
+
+    def emit_side_heading(heading: str, *, line_top: float) -> None:
+        heading = heading.strip()
+        if not heading or line_top > page_height * 0.84:
+            return
+        if _looks_like_prose_not_heading(heading):
+            return
+        if (
+            blocks
+            and blocks[-1].get("block_type") == "side_heading"
+            and (_is_heading_fragment(heading) or heading.startswith("("))
+        ):
+            merged = f"{blocks[-1]['text']} {heading}".strip()
+            blocks[-1]["text"] = merged
+            _sync_side_heading_markdown(md_parts, merged)
+            return
+        blocks.append({"label": "side_heading", "block_type": "side_heading", "text": heading})
+        md_parts.append(f"### {heading}")
+
+    def flush_pending_heading(*, line_top: float) -> None:
+        nonlocal pending_heading
+        if pending_heading:
+            emit_side_heading(pending_heading, line_top=line_top)
+            pending_heading = ""
+
+    for bucket in sorted(by_line):
+        line_words = by_line[bucket]
+        top = float(bucket * y_tol)
+        sidebar = _line_region_text(line_words, split_x, region="sidebar")
+        content = _line_region_text(line_words, split_x, region="content")
+        combined = f"{sidebar} {content}".strip()
+
+        if not combined or _is_slide_footer_text(combined, line_top=top, page_height=page_height):
+            continue
+        if top > page_height * 0.86 and (
+            _is_slide_footer_text(sidebar, line_top=top, page_height=page_height)
+            or _is_slide_footer_text(content, line_top=top, page_height=page_height)
+        ):
+            continue
+
+        if (
+            not page_title_emitted
+            and _is_page_title_text(sidebar or content, line_top=top, page_height=page_height)
+            and not content
+        ):
+            flush_bullets()
+            flush_pending_heading(line_top=top)
+            title = (sidebar or content).strip()
+            blocks.append({"label": "title", "block_type": "title", "text": title})
+            md_parts.append(f"# {title}")
+            page_title_emitted = True
+            continue
+
+        if sidebar and not content:
+            if _looks_like_prose_not_heading(sidebar):
+                bullet = _normalize_bullet_text(sidebar)
+                if bullet:
+                    current_bullets.append(bullet)
+                continue
+            if merge_into_last_side_heading(sidebar):
+                continue
+            if _is_side_heading_text(sidebar) or pending_heading or _is_heading_fragment(sidebar):
+                pending_heading = f"{pending_heading} {sidebar}".strip() if pending_heading else sidebar
+            continue
+
+        if sidebar and content:
+            flush_bullets()
+            if merge_into_last_side_heading(sidebar):
+                bullet = _normalize_bullet_text(content)
+                if bullet and "table of contents" not in bullet.lower():
+                    current_bullets.append(bullet)
+                continue
+            if _looks_like_prose_not_heading(sidebar):
+                flush_pending_heading(line_top=top)
+                bullet = _normalize_bullet_text(f"{sidebar} {content}")
+                if bullet and "table of contents" not in bullet.lower():
+                    current_bullets.append(bullet)
+                continue
+            split_prefix = _split_heading_prefix_from_content(content)
+            if split_prefix and (_is_side_heading_text(sidebar) or pending_heading):
+                prefix, body = split_prefix
+                heading = " ".join(
+                    part for part in (pending_heading, sidebar, prefix) if part
+                ).strip()
+                pending_heading = ""
+                emit_side_heading(heading, line_top=top)
+                if body:
+                    current_bullets.append(body)
+                continue
+            if _is_side_heading_text(sidebar) or pending_heading:
+                heading = f"{pending_heading} {sidebar}".strip() if pending_heading else sidebar
+                pending_heading = ""
+                emit_side_heading(heading, line_top=top)
+            else:
+                flush_pending_heading(line_top=top)
+            bullet = _normalize_bullet_text(content)
+            if bullet and "table of contents" not in bullet.lower():
+                current_bullets.append(bullet)
+            continue
+
+        if content:
+            split_prefix = _split_heading_prefix_from_content(content)
+            if split_prefix and pending_heading:
+                prefix, body = split_prefix
+                flush_bullets()
+                emit_side_heading(f"{pending_heading} {prefix}".strip(), line_top=top)
+                pending_heading = ""
+                current_bullets.append(body)
+                continue
+            bullet = _normalize_bullet_text(content)
+            if bullet:
+                if "table of contents" in bullet.lower():
+                    continue
+                if pending_heading and not current_bullets:
+                    flush_pending_heading(line_top=top)
+                if is_bullet_line(content) or not current_bullets:
+                    current_bullets.append(bullet)
+                else:
+                    current_bullets[-1] = f"{current_bullets[-1]} {bullet}".strip()
+
+    flush_bullets()
+    flush_pending_heading(line_top=page_height)
+    if not blocks:
+        return None
+    return "\n\n".join(md_parts), blocks
+
+
 def words_to_reading_lines(
     words: list[dict[str, Any]],
     *,

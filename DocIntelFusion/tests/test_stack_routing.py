@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from docintel_fusion.backends.base import AdapterResult
 from docintel_fusion.backends.fusion_stack import (
     _has_structured_tables,
@@ -13,6 +15,10 @@ from docintel_fusion.backends.fusion_stack import (
 )
 from docintel_fusion.backends.pdf_geometry import normalize_table_rows, table_quality_score
 from docintel_fusion.backends.runtime import mineru_primary_for_scanned
+from docintel_fusion.backends.native_pdf import extract_native_pdf, probe_digital_pdf
+from docintel_fusion.backends.stack_finalize import _markdown_quality_score, finalize_stack_context
+from docintel_fusion.core.context import PipelineContext
+from docintel_fusion.core.types import DocumentInput
 from docintel_fusion.backends.stack_finalize import _tables_from_markdown_pipes
 
 
@@ -94,3 +100,55 @@ def test_geometry_table_quality_prefers_typed_rows() -> None:
     good = normalize_table_rows([["A", "B"], ["1", "80%"], ["2", "85%"], ["3", "90%"], ["4", "95%"]])
     bad = normalize_table_rows([["big blob\nmany\nlines\nof\ntext"]])
     assert table_quality_score(good) > table_quality_score(bad)
+
+
+BPI = Path(
+    "/home/hosmitha.kummari/Downloads/1336087849692410044874b3_91428446_1763971076_2023 BPI Benefits Summary - AM-AVP.pdf"
+)
+
+
+def test_native_markdown_side_headings_score_above_flat_prose() -> None:
+    native = _result(
+        framework="native_pdf",
+        markdown="## Page 3\n\n# Title\n\n### Clothing Allowance\n\n- bullet\n\n### Funeral Assistance\n\n- bullet",
+        tables=[{"rows": _VALID_TABLE_ROWS}],
+    )
+    docling = _result(
+        framework="docling",
+        markdown="Allowances and Others. Clothing Allowance eligible upon regularization. " * 8,
+        tables=[],
+    )
+    assert native.markdown.count("\n### ") > docling.markdown.count("\n### ")
+    assert native.markdown.count("\n### ") >= 2
+
+
+def test_finalize_keeps_native_side_heading_blocks() -> None:
+    if not BPI.is_file():
+        return
+    native = extract_native_pdf(BPI)
+    assert native and native.success
+    docling = _result(
+        framework="docling",
+        markdown="flat prose without headings\n" * 200,
+        tables=[],
+    )
+    ctx = PipelineContext(
+        input=DocumentInput(
+            source_path=str(BPI),
+            mime_type="application/pdf",
+            file_format="pdf",
+            page_count=1,
+        )
+    )
+    finalize_stack_context(ctx, native, [docling], classify="txt", ext=".pdf")
+    page3 = [b for b in ctx.blocks if b.bbox.page == 2]
+    headings = [b.text for b in page3 if b.block_type == "side_heading"]
+    assert "Clothing Allowance" in headings
+    assert "Funeral Assistance" in headings
+    assert ctx.artifacts.get("primary_text_source") == "native_pdf"
+
+
+def test_probe_digital_pdf_detects_bpi_text_layer() -> None:
+    if not BPI.is_file():
+        return
+    assert probe_digital_pdf(BPI)

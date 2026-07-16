@@ -15,7 +15,7 @@ from docintel_fusion.backends.blueprint import FRAMEWORK_FEATURES, STACK_BLUEPRI
 from docintel_fusion.backends.stack_finalize import finalize_stack_context
 from docintel_fusion.backends.docling import DoclingBackend
 from docintel_fusion.backends.marker import MarkerBackend
-from docintel_fusion.backends.native_pdf import extract_native_pdf
+from docintel_fusion.backends.native_pdf import extract_native_pdf, probe_digital_pdf
 from docintel_fusion.backends.mineru import MinerUBackend
 from docintel_fusion.backends.paddleocr import PaddleBackend
 from docintel_fusion.backends.availability import all_framework_status
@@ -216,6 +216,14 @@ class FusionStackOrchestrator:
         classify = self._classify_pdf(ctx, path)
         is_digital = classify == "txt" and not force_full
         is_scanned = classify == "ocr" or force_full
+        if classify is None and not force_full and probe_digital_pdf(path):
+            classify = "txt"
+            is_digital = True
+            ctx.artifacts["mineru_classify"] = "txt"
+            record_stage(
+                ctx.artifacts, "Router", "Native PDF", "Text-layer probe (MinerU classify unavailable)",
+                status="ok", detail="digital text layer detected",
+            )
 
         primary = self._resolve_pdf_primary(ctx, path, is_digital=is_digital, is_scanned=is_scanned)
         if primary is None or not primary.success:

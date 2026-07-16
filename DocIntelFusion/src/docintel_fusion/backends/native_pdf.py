@@ -8,6 +8,8 @@ from typing import Any
 from docintel_fusion.backends.base import AdapterResult
 from docintel_fusion.backends.pdf_geometry import (
     build_table_from_bbox_words,
+    extract_presentation_prose,
+    is_likely_footer_line,
     is_valid_data_table,
     pick_best_table_extraction,
     standardize_table_rows,
@@ -95,13 +97,61 @@ def _words_outside_tables(words: list[dict[str, Any]], bboxes: list[tuple[float,
     ]
 
 
-def _prose_from_page(page: Any, *, page_height: float, table_bboxes: list[tuple[float, float, float, float]]) -> str:
-    words = _words_outside_tables(page.extract_words() or [], table_bboxes)
-    if words:
-        lines = words_to_reading_lines(words, page_height=page_height)
+def _extracted_table_bboxes(page_tables: list[dict[str, Any]]) -> list[tuple[float, float, float, float]]:
+    """Use only validated extracted table regions — ignore full-page layout false positives."""
+    bboxes: list[tuple[float, float, float, float]] = []
+    for table in page_tables:
+        raw = table.get("bbox") or []
+        if len(raw) >= 4:
+            bboxes.append((float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3])))
+    return bboxes
+
+
+def _prose_blocks_from_page(
+    page: Any,
+    *,
+    page_idx: int,
+    page_height: float,
+    page_width: float,
+    table_bboxes: list[tuple[float, float, float, float]],
+) -> tuple[str, list[dict[str, Any]]]:
+    words = page.extract_words() or []
+    presentation = extract_presentation_prose(
+        words,
+        page_height=page_height,
+        page_width=page_width,
+        table_bboxes=table_bboxes or None,
+    )
+    if presentation:
+        text, page_blocks = presentation
+        for block in page_blocks:
+            block["page"] = page_idx
+            block["confidence"] = 1.0
+        return text, page_blocks
+
+    scoped = _words_outside_tables(words, table_bboxes)
+    if scoped:
+        lines = words_to_reading_lines(scoped, page_height=page_height)
         if lines:
-            return "\n".join(lines)
-    return ""
+            text = "\n".join(lines)
+            return text, [{
+                "text": text,
+                "label": "text",
+                "block_type": "text",
+                "page": page_idx,
+                "confidence": 1.0,
+            }]
+
+    text = _extract_page_text(page).strip()
+    if not text:
+        return "", []
+    return text, [{
+        "text": text,
+        "label": "text",
+        "block_type": "text",
+        "page": page_idx,
+        "confidence": 1.0,
+    }]
 
 
 def _extract_page_tables(page: Any, page_idx: int) -> list[dict[str, Any]]:
@@ -168,6 +218,35 @@ def _extract_page_tables(page: Any, page_idx: int) -> list[dict[str, Any]]:
     return _dedupe_page_tables(found)
 
 
+def probe_digital_pdf(
+    source_path: str | Path,
+    *,
+    sample_pages: int = 4,
+    min_chars: int = 80,
+) -> bool:
+    """Lightweight text-layer probe when the MinerU router classify is unavailable."""
+    path = Path(source_path)
+    if path.suffix.lower() != ".pdf":
+        return False
+    try:
+        import pdfplumber
+    except ImportError:
+        return False
+    try:
+        with pdfplumber.open(path) as pdf:
+            if not pdf.pages:
+                return False
+            sample = pdf.pages[: min(len(pdf.pages), sample_pages)]
+            digital = sum(
+                1
+                for page in sample
+                if _page_has_meaningful_text((page.extract_text() or "").strip(), min_chars=min_chars)
+            )
+            return digital >= max(1, len(sample) // 2)
+    except Exception:
+        return False
+
+
 def extract_native_pdf(source_path: str | Path, *, min_chars_per_page: int = 80) -> AdapterResult | None:
     path = Path(source_path)
     if path.suffix.lower() != ".pdf":
@@ -195,10 +274,15 @@ def extract_native_pdf(source_path: str | Path, *, min_chars_per_page: int = 80)
                 page_tables = _extract_page_tables(page, page_idx)
                 tables.extend(page_tables)
 
-                table_bboxes = _table_bboxes(page) if page_tables else []
-                text = _prose_from_page(page, page_height=page_height, table_bboxes=table_bboxes)
-                if not text:
-                    text = _extract_page_text(page).strip()
+                table_bboxes = _extracted_table_bboxes(page_tables)
+                page_width = float(getattr(page, "width", 612) or 612)
+                text, page_blocks = _prose_blocks_from_page(
+                    page,
+                    page_idx=page_idx,
+                    page_height=page_height,
+                    page_width=page_width,
+                    table_bboxes=table_bboxes,
+                )
 
                 is_digital = _page_has_meaningful_text(text or raw_text, min_chars=min_chars_per_page)
                 if is_digital:
@@ -216,25 +300,27 @@ def extract_native_pdf(source_path: str | Path, *, min_chars_per_page: int = 80)
 
                 if text:
                     md_parts.append(f"## Page {page_idx + 1}\n\n{text}")
-                    from docintel_fusion.backends.pdf_geometry import is_likely_footer_line
-
-                    lines: list[str] = []
-                    split_lines = text.splitlines()
-                    for i, line in enumerate(split_lines):
-                        line = line.strip()
-                        if not line:
+                    for block in page_blocks:
+                        block_text = str(block.get("text") or "").strip()
+                        if not block_text:
                             continue
-                        line_top = page_height * (i / max(len(split_lines), 1))
-                        if is_likely_footer_line(line, page_height=page_height, line_top=line_top):
-                            continue
-                        lines.append(line)
-                    if lines:
-                        blocks.append({
-                            "text": "\n".join(lines),
-                            "label": "text",
-                            "page": page_idx,
-                            "confidence": 1.0,
-                        })
+                        if block.get("block_type") == "text" and "\n" in block_text:
+                            cleaned_lines: list[str] = []
+                            for line in block_text.splitlines():
+                                line = line.strip()
+                                if not line:
+                                    continue
+                                if is_likely_footer_line(
+                                    line,
+                                    page_height=page_height,
+                                    line_top=page_height * 0.9,
+                                ):
+                                    continue
+                                cleaned_lines.append(line)
+                            if not cleaned_lines:
+                                continue
+                            block = {**block, "text": "\n".join(cleaned_lines)}
+                        blocks.append(block)
     except Exception:
         return None
 

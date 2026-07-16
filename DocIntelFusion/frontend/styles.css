@@ -150,6 +150,33 @@ body {
   max-height: 70vh; overflow: auto;
 }
 .markdown-body h1, .markdown-body h2 { margin-top: 0; }
+.markdown-body .doc-heading {
+  color: #f59e0b;
+  font-size: 1.35rem;
+  margin: 12px 0 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.markdown-body .page-heading {
+  color: #60a5fa;
+  font-size: 1.1rem;
+  margin: 18px 0 8px;
+}
+.markdown-body .side-heading {
+  color: #f472b6;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 14px 0 6px;
+  padding-left: 10px;
+  border-left: 3px solid #f472b6;
+}
+.markdown-body .prose-list {
+  margin: 4px 0 12px 18px;
+  padding-left: 14px;
+  line-height: 1.55;
+}
+.markdown-body .prose-list li { margin: 4px 0; }
+.markdown-body .prose-block { margin: 8px 0; line-height: 1.6; }
 .markdown-body blockquote {
   border-left: 3px solid var(--primary); margin: 0 0 12px;
   padding: 8px 12px; color: var(--muted); background: rgba(59,130,246,0.08);

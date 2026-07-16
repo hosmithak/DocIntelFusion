@@ -143,6 +143,47 @@ def test_rejects_mispaired_parallel_lists() -> None:
     assert not is_valid_data_table(rows)
 
 
+def test_bpi_allowances_page3_side_headings() -> None:
+    if not BPI.is_file():
+        return
+    result = extract_native_pdf(BPI)
+    assert result and result.success
+    page3 = [b for b in result.blocks if b.get("page") == 2]
+    clothing = next(
+        (b for b in page3 if b.get("block_type") == "side_heading" and b.get("text") == "Clothing Allowance"),
+        None,
+    )
+    funeral = next(
+        (b for b in page3 if b.get("block_type") == "side_heading" and b.get("text") == "Funeral Assistance"),
+        None,
+    )
+    service = next(
+        (b for b in page3 if b.get("block_type") == "side_heading" and b.get("text") == "Service Awards"),
+        None,
+    )
+    meal = next(
+        (b for b in page3 if b.get("block_type") == "side_heading" and "Meal and Transportation" in b.get("text", "")),
+        None,
+    )
+    assert clothing and funeral and service and meal
+    assert "Allowance" in meal["text"]
+
+
+def test_bpi_healthcare_side_headings_separate_from_body() -> None:
+    if not BPI.is_file():
+        return
+    result = extract_native_pdf(BPI)
+    assert result and result.success
+    page7 = [b for b in result.blocks if b.get("page") == 6]
+    dental = next((b for b in page7 if b.get("block_type") == "side_heading" and b.get("text") == "Dental"), None)
+    assert dental, "Dental must be a side heading, not merged with body text"
+    dental_body = next((b for b in page7 if b.get("block_type") == "text" and "Coverage is via reimbursement" in b.get("text", "")), None)
+    assert dental_body
+    assert "Dental" not in dental_body["text"]
+    vaccines = next((b for b in page7 if b.get("block_type") == "side_heading" and b.get("text") == "Vaccines"), None)
+    assert vaccines
+
+
 def test_jsw_travel_policy_tables() -> None:
     if not JSW_TRAVEL.is_file():
         return

@@ -43,7 +43,7 @@ def adapter_to_context(
                 ExtractionBlock(
                     text=text,
                     bbox=bbox,
-                    block_type=block.get("label", "text"),
+                    block_type=block.get("block_type") or block.get("label", "text"),
                     confidence=Confidence(value=min(1.0, conf)),
                     provenance=prov,
                 )

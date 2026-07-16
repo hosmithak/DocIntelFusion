@@ -184,29 +184,39 @@ function proseMarkdownOnly(md) {
 
 function simpleMarkdown(md) {
   let html = md
-    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-    .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+    .replace(/^### (.+)$/gm, "<h4 class=\"side-heading\">$1</h4>")
+    .replace(/^## (.+)$/gm, "<h2 class=\"page-heading\">$1</h2>")
+    .replace(/^# (.+)$/gm, "<h1 class=\"doc-heading\">$1</h1>")
     .replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
   const lines = html.split("\n");
   const out = [];
   let inTable = false;
+  let inList = false;
   for (const line of lines) {
     if (line.startsWith("| ")) {
+      if (inList) { out.push("</ul>"); inList = false; }
       if (!inTable) { out.push("<table>"); inTable = true; }
       const cells = line.split("|").slice(1, -1).map((c) => c.trim());
       if (cells.every((c) => /^-+$/.test(c.replace(/ /g, "")))) continue;
       const tag = inTable && out[out.length - 1] === "<table>" ? "th" : "td";
       out.push("<tr>" + cells.map((c) => `<${tag}>${c}</${tag}>`).join("") + "</tr>");
-    } else {
-      if (inTable) { out.push("</table>"); inTable = false; }
-      if (line.trim() && !line.startsWith("<")) out.push(`<p>${line}</p>`);
-      else out.push(line);
+      continue;
     }
+    if (inTable) { out.push("</table>"); inTable = false; }
+    const bulletMatch = line.match(/^- (.+)$/);
+    if (bulletMatch) {
+      if (!inList) { out.push("<ul class=\"prose-list\">"); inList = true; }
+      out.push(`<li>${bulletMatch[1]}</li>`);
+      continue;
+    }
+    if (inList) { out.push("</ul>"); inList = false; }
+    if (line.trim() && !line.startsWith("<")) out.push(`<p>${line}</p>`);
+    else out.push(line);
   }
   if (inTable) out.push("</table>");
+  if (inList) out.push("</ul>");
   return out.join("\n");
 }
 
@@ -348,6 +358,42 @@ function renderFigureBlocks(figures) {
   }).join("");
 }
 
+function hasTypedProseBlocks(data) {
+  return (data.blocks || []).some(
+    (b) => b.block_type === "side_heading" || b.block_type === "title"
+  );
+}
+
+function renderTypedProseBlocks(data) {
+  const figureCaptions = new Set(
+    (data.figures || []).map((f) => (f.caption || "").trim().toLowerCase()).filter(Boolean)
+  );
+  const blocks = (data.blocks || []).filter((b) => {
+    if (!b.text || !b.text.trim() || b.block_type === "figure") return false;
+    const t = b.text.trim().toLowerCase();
+    if (figureCaptions.has(t) && b.block_type === "title") return false;
+    return true;
+  });
+  let html = "";
+  for (const block of blocks) {
+    if (block.block_type === "side_heading") {
+      html += `<h4 class="side-heading">${escapeHtml(block.text)}</h4>`;
+      continue;
+    }
+    if (block.block_type === "title") {
+      html += `<h2 class="doc-heading">${escapeHtml(block.text)}</h2>`;
+      continue;
+    }
+    if (block.text && block.text.includes("\n- ")) {
+      html += simpleMarkdown(block.text);
+      continue;
+    }
+    const tag = block.block_type === "title" ? "h2" : "p";
+    html += `<${tag} class="prose-block">${escapeHtml(block.text)}</${tag}>`;
+  }
+  return html;
+}
+
 function renderProsePreview(data) {
   const layout = data.layout_type || "prose";
   const tableCount = (data.tables || []).length;
@@ -362,6 +408,19 @@ function renderProsePreview(data) {
     hint += ` + <strong>${figureCount}</strong> figure(s)`;
   }
   let html = `<p class="hint">${hint}</p>`;
+
+  // Stack mode: prefer typed blocks (side headings) over flat markdown
+  if (data.stack_mode && hasTypedProseBlocks(data)) {
+    html += renderTypedProseBlocks(data);
+    if (data.tables && data.tables.length) {
+      (data.tables || []).forEach((table, idx) => {
+        html += `<h3 style="color:#3b82f6;margin-top:16px">${tableTitle(table, idx)}</h3>`;
+        html += renderTableHtml(table);
+      });
+    }
+    html += renderFigureBlocks(data.figures || []);
+    return html;
+  }
 
   // Stack mode: prose in markdown, tables rendered once below
   if (data.stack_mode && data.markdown) {
@@ -388,10 +447,7 @@ function renderProsePreview(data) {
   if (!blocks.length) {
     html += simpleMarkdown(data.markdown || "");
   } else {
-    for (const block of blocks) {
-      const tag = block.block_type === "title" ? "h3" : "p";
-      html += `<${tag} style="margin:10px 0;line-height:1.6">${escapeHtml(block.text)}</${tag}>`;
-    }
+    html += renderTypedProseBlocks({ ...data, blocks });
   }
   if (tableCount) {
     (data.tables || []).forEach((table, idx) => {
